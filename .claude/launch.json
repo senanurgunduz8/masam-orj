@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "api", "runtimeExecutable": "bash", "runtimeArgs": ["-c", "cd /Users/ailabmini/Documents/GitHub/masam-orj/masam/backend-dotnet/src/Masam.Api && PATH=$HOME/.dotnet:$PATH dotnet run --no-build"], "port": 5080 },
+    { "name": "ai", "runtimeExecutable": "bash", "runtimeArgs": ["-c", "cd /Users/ailabmini/Documents/GitHub/masam-orj/masam/ai-service-python && .venv/bin/uvicorn app.main:app --port 8000"], "port": 8000 },
+    { "name": "web", "runtimeExecutable": "bash", "runtimeArgs": ["-c", "cd /Users/ailabmini/Documents/GitHub/masam-orj/masam/frontend-web && npm run dev"], "port": 3000 }
+  ]
+}
