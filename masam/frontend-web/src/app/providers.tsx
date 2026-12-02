@@ -5,6 +5,8 @@ import { useEffect, type ReactNode } from "react";
 import { SessionProvider, useSession } from "@/lib/session";
 import { Loading, Toaster } from "@/components/ui";
 import { TrainingProvider } from "@/lib/training-store";
+import { SettingsProvider } from "@/lib/settings-store";
+import { QualityProvider } from "@/lib/quality-store";
 
 function AuthGate({ children }: { children: ReactNode }) {
   const { user, loading } = useSession();
@@ -23,7 +25,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
-      <AuthGate><TrainingProvider>{children}</TrainingProvider></AuthGate>
+      <AuthGate><SettingsProvider><TrainingProvider><QualityProvider>{children}</QualityProvider></TrainingProvider></SettingsProvider></AuthGate>
       <Toaster />
     </SessionProvider>
   );

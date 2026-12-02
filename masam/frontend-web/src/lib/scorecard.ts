@@ -49,7 +49,11 @@ export function bandFor(score: number) {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function computeScorecard(input: ScorecardInput, clusters: ClusterConfig[] = SCORECARD_CLUSTERS): ScorecardResult {
+export function computeScorecard(
+  input: ScorecardInput,
+  clusters: ClusterConfig[] = SCORECARD_CLUSTERS,
+  penaltyCfg: { pointsPerComplaint: number; maxPenalty: number | null; netFloor: number } = COMPLAINT_PENALTY,
+): ScorecardResult {
   const results: ClusterResult[] = clusters.map(({ metrics, ...c }) => {
     const ms: MetricResult[] = metrics.map((m) => {
       const value = input.values[m.key] ?? 0;
@@ -61,9 +65,9 @@ export function computeScorecard(input: ScorecardInput, clusters: ClusterConfig[
   });
 
   const gross = results.reduce((s, c) => s + c.points, 0);
-  const rawPenalty = input.complaints * COMPLAINT_PENALTY.pointsPerComplaint;
-  const penalty = COMPLAINT_PENALTY.maxPenalty == null ? rawPenalty : Math.min(rawPenalty, COMPLAINT_PENALTY.maxPenalty);
-  const net = Math.max(COMPLAINT_PENALTY.netFloor, gross - penalty);
+  const rawPenalty = input.complaints * penaltyCfg.pointsPerComplaint;
+  const penalty = penaltyCfg.maxPenalty == null ? rawPenalty : Math.min(rawPenalty, penaltyCfg.maxPenalty);
+  const net = Math.max(penaltyCfg.netFloor, gross - penalty);
 
   return {
     clusters: results,
@@ -80,7 +84,8 @@ export function computeScorecard(input: ScorecardInput, clusters: ClusterConfig[
 export function validateScorecardConfig(clusters: ClusterConfig[] = SCORECARD_CLUSTERS): string[] {
   const errors: string[] = [];
   const sum = clusters.reduce((s, c) => s + c.weight, 0);
-  if (sum !== SCORECARD_TOTAL) errors.push(`Küme ağırlıkları toplamı ${sum}, ${SCORECARD_TOTAL} olmalı.`);
+  if (sum > SCORECARD_TOTAL) errors.push(`Ana küme ağırlıkları toplamı ${sum}; ${SCORECARD_TOTAL}'ü aşıyor.`);
+  else if (sum !== SCORECARD_TOTAL) errors.push(`Ana küme ağırlıkları toplamı ${sum}, ${SCORECARD_TOTAL} olmalı.`);
   for (const c of clusters) {
     const inner = c.metrics.reduce((s, m) => s + m.weight, 0);
     if (inner !== c.weight) errors.push(`"${c.label}" alt kalem toplamı ${inner}, küme ağırlığı ${c.weight}.`);

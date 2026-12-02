@@ -9,8 +9,8 @@ import type { Role } from "@/lib/types";
 export type TrainingType = "online" | "classroom" | "micro";
 
 export interface Competency { id: string; name: string; icon: string; color: string }
-export interface Team { id: string; name: string; leaderId: string }
-export interface Person { id: string; name: string; role: Role; teamId?: string; title?: string }
+export type { Person, Team } from "./org";
+export { PEOPLE, TEAMS } from "./org";
 export interface Question { id: string; text: string; options: string[]; correct: number }
 
 export interface Chapter { id: string; title: string; minutes: number; kind: "video" | "okuma" | "ses" }
@@ -88,31 +88,6 @@ export const COMPETENCIES: Competency[] = [
   { id: "satis", name: "Çapraz Satış", icon: "trending_up", color: "#047857" },
   { id: "dijital", name: "Dijital Kanallar", icon: "smartphone", color: "#7C3AED" },
   { id: "mevzuat", name: "Bankacılık Mevzuatı", icon: "gavel", color: "#475569" },
-];
-
-export const TEAMS: Team[] = [
-  { id: "t1", name: "Kredi Kartı Ekibi", leaderId: "tl1" },
-  { id: "t2", name: "Bireysel Bankacılık Ekibi", leaderId: "tl2" },
-];
-
-export const PEOPLE: Person[] = [
-  // Ekip 1
-  { id: "a1", name: "Elif Yılmaz", role: "Agent", teamId: "t1" },
-  { id: "a2", name: "Sena Aksoy", role: "Agent", teamId: "t1" },
-  { id: "a3", name: "Can Öztürk", role: "Agent", teamId: "t1" },
-  { id: "a4", name: "Deniz Şahin", role: "Agent", teamId: "t1" },
-  { id: "a5", name: "Ece Arslan", role: "Agent", teamId: "t1" },
-  // Ekip 2
-  { id: "a6", name: "Burcu Demirtaş", role: "Agent", teamId: "t2" },
-  { id: "a7", name: "Emre Yalçın", role: "Agent", teamId: "t2" },
-  { id: "a8", name: "Gizem Koç", role: "Agent", teamId: "t2" },
-  { id: "a9", name: "Oğuz Tan", role: "Agent", teamId: "t2" },
-  // Roller
-  { id: "tl1", name: "Burak Demir", role: "TeamLeader", teamId: "t1" },
-  { id: "tl2", name: "Ayşe Kaplan", role: "TeamLeader", teamId: "t2" },
-  { id: "p1", name: "Selin Kaya", role: "Planning" },
-  { id: "q1", name: "Mert Aydın", role: "Quality", title: "Eğitmen" },
-  { id: "hq1", name: "Zeynep Arslan", role: "HQ" },
 ];
 
 /** Rol seçicide her rol için kullanılan demo kişi. */

@@ -144,7 +144,7 @@ function CockpitInner() {
                   {[
                     { href: "/team", icon: "analytics", label: "Takım performansı", show: true },
                     { href: "/shifts", icon: "event_available", label: "Vardiya onayları", show: true },
-                    { href: "/coaching", icon: "rate_review", label: "Kalite değerlendirmesi", show: user.role !== "Planning" },
+                    { href: "/evaluation", icon: "fact_check", label: "Çağrı değerlendirme", show: user.role !== "Planning" },
                     { href: "/rewards", icon: "redeem", label: "Ödül talepleri", show: true },
                   ].filter((x) => x.show).map((x) => (
                     <Link key={x.href} href={x.href} className="flex flex-col items-start gap-3 p-4 rounded-md border border-outline-variant hover:bg-primary-container/50 hover:border-primary transition-colors">

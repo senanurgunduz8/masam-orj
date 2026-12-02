@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COMPLAINT_PENALTY } from "@/config/scorecard.config";
+import { useQuality } from "@/lib/quality-store";
+import { useSettings } from "@/lib/settings-store";
+import { useTraining } from "@/lib/training-store";
 import { MOCK_GOALS, MOCK_PERIOD_LABEL, MOCK_SCORE_HISTORY, MOCK_SCORE_TARGET, MOCK_SCORECARD_INPUT } from "@/lib/mock/performance";
 import { bandFor, computeScorecard, type ClusterResult, type MetricResult, type ScorecardResult } from "@/lib/scorecard";
 import { Card, Icon, Pill, cx } from "./ui";
@@ -33,12 +36,20 @@ function ColorBar({ ratio, color, thin }: { ratio: number; color: string; thin?:
   );
 }
 
+/** Karnem kalemlerinden başka ekrana bağlananlar (ör. Konuşma analizi skoru → Çağrı Değerlendirme). */
+const METRIC_LINKS: Record<string, { href: string; label: string }> = {
+  speechAnalytics: { href: "/evaluation?tab=mine", label: "Çağrı Değerlendirme'de detayını gör" },
+};
+
 function MetricRow({ m, color }: { m: MetricResult; color: string }) {
   const lowerBetter = m.rule.direction === "lower";
+  const link = METRIC_LINKS[m.key];
   return (
     <li className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 py-3 first:pt-1">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="font-label text-label-lg text-on-surface truncate">{m.label}</span>
+        {link
+          ? <Link href={link.href} title={link.label} className="font-label text-label-lg text-primary hover:underline truncate inline-flex items-center gap-1">{m.label}<span className="material-symbols-outlined text-[16px]" aria-hidden>open_in_new</span></Link>
+          : <span className="font-label text-label-lg text-on-surface truncate">{m.label}</span>}
         <span title={lowerBetter ? "Düşük değer daha iyi" : "Yüksek değer daha iyi"}
           className="inline-flex items-center text-text-muted">
           <Icon name={lowerBetter ? "trending_down" : "trending_up"} className="text-[16px]" />
@@ -90,6 +101,7 @@ function ClusterCard({ c, open, onToggle }: { c: ClusterResult; open: boolean; o
 /** Kişisel KPI karnesi: brüt puan → şikâyet cezası → net puan, 3 ana küme ve alt kalemler. */
 export function Karnem({ result }: { result: ScorecardResult }) {
   const [open, setOpen] = useState<string | null>(null);
+  const { penalty: COMPLAINT_PENALTY } = useSettings();
   const { band } = result;
   return (
     <Card className="p-6 flex flex-col gap-6">
@@ -230,7 +242,18 @@ function Goals() {
 
 /** MT Kokpit'in alt kısmı: daha uzun vadeli metrikler. Şimdilik MOCK veriyle çalışır. */
 export function PerformanceSection() {
-  const result = useMemo(() => computeScorecard(MOCK_SCORECARD_INPUT), []);
+  const { scorecard, penalty } = useSettings();
+  const { conversationScoreOf, loading } = useQuality();
+  const { actorId } = useTraining();
+  // Konuşma analizi skoru Çağrı Değerlendirme'den (bu ay) gelir; veri yoksa mock değer kullanılır.
+  const speech = useMemo(() => {
+    const n = new Date();
+    return loading ? null : conversationScoreOf(actorId, (e) => { const d = new Date(e.dateIso); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); });
+  }, [loading, conversationScoreOf, actorId]);
+  const result = useMemo(() => computeScorecard(
+    { ...MOCK_SCORECARD_INPUT, values: { ...MOCK_SCORECARD_INPUT.values, ...(speech != null ? { speechAnalytics: speech } : {}) } },
+    scorecard, penalty,
+  ), [scorecard, penalty, speech]);
   return (
     <section aria-labelledby="perf-title" className="flex flex-col gap-5 pt-8 border-t border-outline-variant">
       <div className="flex items-center gap-3">

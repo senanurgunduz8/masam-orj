@@ -4,15 +4,18 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSession } from "@/lib/session";
+import { useTraining } from "@/lib/training-store";
 import { relative, roleLabel } from "@/lib/format";
 import type { Role } from "@/lib/types";
 import { MasamLogo, MasamMark } from "./Logo";
 import { Avatar, Icon, ProgressRing, cx } from "./ui";
 
-const NAV: { href: string; label: string; icon: string; roles?: Role[] }[] = [
+const NAV: { href: string; label: string; icon: string; roles?: Role[]; byViewRole?: boolean }[] = [
   { href: "/", label: "Kokpitim", icon: "space_dashboard" },
   { href: "/shifts", label: "Vardiya & Planlama", icon: "calendar_clock" },
-  { href: "/coaching", label: "AI Koç & Kalite", icon: "psychology", roles: ["Agent", "TeamLeader", "Quality", "HQ"] },
+  // Çağrı Değerlendirme Planlama'ya kapalı; görünürlük Eğitim/Kalite demo rolüne (viewRole) göre belirlenir.
+  { href: "/evaluation", label: "Çağrı Değerlendirme", icon: "fact_check", roles: ["Agent", "TeamLeader", "Quality", "HQ"], byViewRole: true },
+  { href: "/coaching", label: "Koçluk", icon: "psychology" },
   { href: "/learning", label: "Eğitim", icon: "school" },
   { href: "/community", label: "Topluluk & Kudos", icon: "diversity_3" },
   { href: "/rewards", label: "Ödül Mağazası", icon: "redeem" },
@@ -30,6 +33,7 @@ const ROLE_SWITCH: { role: Role; label: string; employeeNo: string }[] = [
 
 function Sidebar() {
   const { user, login, toast } = useSession();
+  const { viewRole } = useTraining();
   const pathname = usePathname();
   const router = useRouter();
   if (!user) return null;
@@ -62,7 +66,7 @@ function Sidebar() {
         </div>
 
         <nav aria-label="Ana menü" className="flex flex-col gap-gutter-xs">
-          {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map((n) => {
+          {NAV.filter((n) => !n.roles || n.roles.includes(n.byViewRole ? viewRole : user.role)).map((n) => {
             const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
             return (
               <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
