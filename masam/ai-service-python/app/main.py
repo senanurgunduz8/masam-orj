@@ -4,9 +4,9 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
-from . import coaching, events, nlp
+from . import assistant, coaching, events, nlp
 from .schemas import (
     EvaluationAnalysis,
     EvaluationAnalysisRequest,
@@ -64,3 +64,14 @@ async def summarize(req: SummarizeRequest) -> SummarizeResult:
 async def competency(agent_id: str) -> dict:
     """Live competency profile maintained from RabbitMQ events (CoachingEvaluated, TrainingCompleted)."""
     return events.store.profile(agent_id)
+
+
+@app.post("/v1/assistant/chat", response_model=assistant.AssistantReply)
+async def assistant_chat(req: assistant.AssistantRequest) -> assistant.AssistantReply:
+    """'Masam'a sor': Azure OpenAI vekili. Araçlar istemcide rol kapsamına göre çalışır; burada yalnızca model çağrılır."""
+    if not assistant.configured():
+        raise HTTPException(503, "Asistan yapılandırılmamış (AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_API_KEY).")
+    try:
+        return await assistant.chat(req)
+    except Exception as e:  # model servisine ulaşılamadı vb.
+        raise HTTPException(502, f"Asistan şu an cevap veremiyor: {e}") from e

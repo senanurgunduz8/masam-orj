@@ -7,6 +7,7 @@ import { useSession } from "@/lib/session";
 import { useTraining } from "@/lib/training-store";
 import { relative, roleLabel } from "@/lib/format";
 import type { Role } from "@/lib/types";
+import { AskMasam } from "./AskMasam";
 import { MasamLogo, MasamMark } from "./Logo";
 import { Avatar, Icon, ProgressRing, cx } from "./ui";
 
@@ -163,6 +164,7 @@ export function Shell({ title, badge, children }: { title: string; badge?: React
         </header>
         <main className="p-page-pad lg:p-8 flex flex-col gap-gutter-xl w-full max-w-[1440px] mx-auto">{children}</main>
       </div>
+      <AskMasam />
     </div>
   );
 }

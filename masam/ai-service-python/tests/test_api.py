@@ -86,3 +86,15 @@ def test_competency_store_smoothing():
     assert s.profile("a")["scores"]["empathy"] == 68.0
     s.apply("TrainingCompleted", {"userId": "a", "competency": "empathy", "quizScore": 100})
     assert s.profile("a")["scores"]["empathy"] == 73.0
+
+
+def test_assistant_masks_pii():
+    from app.assistant import mask_pii
+    out = mask_pii("TCKN 12345678901, kart 4543 1234 5678 9012, tel 0532 123 45 67, a@b.com")
+    assert "12345678901" not in out and "4543" not in out and "0532" not in out and "a@b.com" not in out
+
+
+def test_assistant_system_prompt_pins_role():
+    from app.assistant import AssistantContext, system_prompt
+    p = system_prompt(AssistantContext(role="Agent", role_label="MT", user_name="Elif", today="2026-12-02", scope="yalnızca kendi verileri"))
+    assert "DEĞİŞMEZ" in p and "yalnızca kendi verileri" in p
