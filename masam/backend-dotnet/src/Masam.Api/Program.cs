@@ -54,7 +54,7 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).All
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "masam API", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Masam API", Version = "v1" });
     c.CustomSchemaIds(t => t.FullName!.Replace("+", "."));
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" });
     c.AddSecurityRequirement(new OpenApiSecurityRequirement

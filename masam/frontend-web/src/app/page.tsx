@@ -2,20 +2,21 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { Shell } from "@/components/Shell";
-import { Button, Card, Empty, ErrorBox, Icon, Loading, Pill, SectionTitle, cx } from "@/components/ui";
-import { AnnouncementModal, KpiCard, PulseWidget, ShiftTimeline } from "@/components/widgets";
+import { PerformanceSection } from "@/components/performance";
+import { Button, Card, Empty, ErrorBox, Icon, Loading, Pill, cx } from "@/components/ui";
+import { AnnouncementModal, PulseWidget, ShiftTimeline } from "@/components/widgets";
 import { minutesUntil, relative, roleLabel, time } from "@/lib/format";
 import { useApi, useSession } from "@/lib/session";
 import type { ActionCard, Announcement, Cockpit } from "@/lib/types";
 
-const KIND: Record<string, { icon: string; label: string; tone: string; pill: "error" | "primary" | "amber" | "success" | "neutral" }> = {
-  critical: { icon: "priority_high", label: "Kritik", tone: "border-l-error", pill: "error" },
-  development: { icon: "psychology", label: "Gelişim", tone: "border-l-[#7C3AED]", pill: "primary" },
-  learning: { icon: "school", label: "Öğrenme", tone: "border-l-primary", pill: "primary" },
-  operation: { icon: "calendar_clock", label: "Operasyon", tone: "border-l-amber", pill: "amber" },
-  social: { icon: "diversity_3", label: "Topluluk", tone: "border-l-success", pill: "success" },
+const KIND: Record<string, { icon: string; label: string; color: string }> = {
+  critical: { icon: "priority_high", label: "Kritik", color: "#B91C1C" },
+  development: { icon: "psychology", label: "Gelişim", color: "#7C3AED" },
+  learning: { icon: "school", label: "Öğrenme", color: "#00684A" },
+  operation: { icon: "calendar_clock", label: "Operasyon", color: "#D97706" },
+  social: { icon: "diversity_3", label: "Topluluk", color: "#047857" },
 };
 
 function greeting() {
@@ -23,29 +24,55 @@ function greeting() {
   return h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
 }
 
+/** Card heading: colored icon tile + title, optional right-side slot. */
+function Heading({ icon, title, color = "#00684A", right }: { icon: string; title: string; color?: string; right?: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="w-9 h-9 rounded-md flex items-center justify-center" style={{ background: `${color}1A`, color }}>
+          <Icon name={icon} className="text-[20px]" filled />
+        </span>
+        <h2 className="font-headline text-headline-md text-on-surface">{title}</h2>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+function StatTile({ icon, color, label, value, children }: { icon: string; color: string; label: string; value: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="bg-surface-card border border-outline-variant rounded-md shadow-sm p-4 flex items-center gap-4">
+      <span className="w-11 h-11 rounded-md flex items-center justify-center shrink-0" style={{ background: `${color}1A`, color }}>
+        <Icon name={icon} className="text-[24px]" filled />
+      </span>
+      <div className="min-w-0 flex-1 flex flex-col gap-1">
+        <span className="font-label text-label-sm text-on-surface-muted uppercase tracking-wide">{label}</span>
+        <span className="font-display text-headline-md tabular-nums leading-none">{value}</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function ActionStream({ cards, onOpen }: { cards: ActionCard[]; onOpen: (c: ActionCard) => void }) {
   return (
-    <Card className="p-card-pad flex flex-col gap-gutter-md">
-      <SectionTitle icon="bolt" title="Günlük Aksiyon Akışı" right={<Pill tone="neutral">{cards.length} kart</Pill>} />
+    <Card className="p-6 flex flex-col gap-5">
+      <Heading icon="bolt" title="Bugün yapılacaklar" color="#D97706" right={<Pill tone="neutral">{cards.length}</Pill>} />
       {cards.length === 0 && <Empty icon="task_alt" text="Bekleyen aksiyon yok — harika gidiyorsun!" />}
-      <ul className="flex flex-col gap-gutter-sm">
+      <ul className="flex flex-col gap-3">
         {cards.map((c) => {
           const k = KIND[c.kind] ?? KIND.operation;
           return (
-            <li key={c.id} className={cx("flex items-start gap-gutter-md p-gutter-md rounded border border-outline-variant border-l-4 bg-surface-card hover:bg-surface-subtle", k.tone)}>
-              <Icon name={k.icon} className="text-[20px] text-on-surface-muted mt-0.5" />
+            <li key={c.id} className="flex items-center gap-4 p-3 pr-4 rounded-md border border-outline-variant hover:bg-surface-subtle transition-colors">
+              <span className="w-10 h-10 rounded-md flex items-center justify-center shrink-0" style={{ background: `${k.color}1A`, color: k.color }} title={k.label}>
+                <Icon name={k.icon} className="text-[22px]" />
+              </span>
               <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-gutter-sm">
-                  <Pill tone={k.pill}>{k.label}</Pill>
-                  <p className="font-label text-label-lg text-on-surface">{c.title}</p>
-                </div>
-                <p className="font-body text-body-sm text-on-surface-subtle mt-1">{c.body}</p>
-                <p className="font-mono text-mono-sm text-text-muted mt-1">{relative(c.createdAtUtc)}</p>
+                <p className="font-label text-label-lg text-on-surface truncate">{c.title}</p>
+                <p className="font-body text-body-sm text-on-surface-muted truncate">{c.body}</p>
               </div>
-              <div className="flex flex-col items-end gap-1 shrink-0">
-                {c.xp ? <Pill tone="amber">+{c.xp} XP</Pill> : null}
-                <Button variant={c.kind === "critical" ? "primary" : "secondary"} onClick={() => onOpen(c)}>{c.cta}</Button>
-              </div>
+              {c.xp ? <Pill tone="amber" className="hidden sm:inline-flex"><Icon name="bolt" className="text-[12px]" />{c.xp}</Pill> : null}
+              <Button variant={c.kind === "critical" ? "primary" : "secondary"} onClick={() => onOpen(c)} className="shrink-0">{c.cta}</Button>
             </li>
           );
         })}
@@ -84,86 +111,113 @@ function CockpitInner() {
     router.push(c.link);
   };
 
-  const badge = shift ? (
-    <div className="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container">
-      <span className="inline-block w-2 h-2 rounded-full bg-success" aria-hidden />
-      <span className="font-mono text-mono-sm tabular-nums">Vardiya: {time(shift.startUtc)}–{time(shift.endUtc)}{breakIn != null ? ` • Sonraki mola ${breakIn} dk sonra` : ""}</span>
-    </div>
-  ) : <Pill tone="neutral">{isAgent ? "Bugün aktif vardiya yok" : roleLabel[user.role]}</Pill>;
+  const badge = !isAgent ? <Pill tone="primary">{roleLabel[user.role]}</Pill> : null;
 
   return (
-    <Shell title={`${greeting()}, ${first}${isAgent ? " — vardiyana hazır mısın?" : ""}`} badge={badge}>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-        <div className="lg:col-span-7 flex flex-col gap-gutter-xl">
-          <ActionStream cards={data.actionStream} onOpen={openCard} />
-          {data.kpi && <KpiCard kpi={data.kpi} />}
-          {!isAgent && (
-            <Card className="p-card-pad flex flex-col gap-gutter-md">
-              <SectionTitle icon="dashboard_customize" title="Hızlı Erişim" />
-              <div className="grid grid-cols-2 gap-gutter-md">
-                {[
-                  { href: "/team", icon: "analytics", label: "Takım performans matrisi", show: true },
-                  { href: "/shifts", icon: "event_available", label: "Vardiya onayları & eğitim slotları", show: true },
-                  { href: "/coaching", icon: "rate_review", label: "Kalite değerlendirmesi gir", show: user.role !== "Planning" },
-                  { href: "/rewards", icon: "redeem", label: "Ödül talepleri", show: true },
-                ].filter((x) => x.show).map((x) => (
-                  <Link key={x.href} href={x.href} className="flex items-center gap-gutter-sm p-gutter-md rounded border border-outline-variant hover:bg-primary-container/50">
-                    <Icon name={x.icon} className="text-[20px] text-primary" /><span className="font-label text-label-lg">{x.label}</span>
-                  </Link>
-                ))}
+    <Shell title={`${greeting()}, ${first}`} badge={badge}>
+      <div className="flex flex-col gap-8">
+        {/* ── Bugün: hızlı bakış ─────────────────────────────── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <StatTile icon="schedule" color="#00684A" label="Vardiya"
+            value={shift ? `${time(shift.startUtc)}–${time(shift.endUtc)}` : "—"} />
+          <StatTile icon="coffee" color="#D97706" label="Sonraki mola"
+            value={breakIn != null ? `${breakIn} dk` : "—"} />
+          <StatTile icon="bolt" color="#2563EB" label="Bekleyen aksiyon" value={data.actionStream.length} />
+          {isAgent ? (
+            <StatTile icon="military_tech" color="#7C3AED" label={`Seviye ${user.level}`} value={`${user.xp.toLocaleString("tr-TR")} XP`}>
+              <div className="h-1.5 rounded-full bg-surface-muted overflow-hidden mt-1">
+                <div className="h-full rounded-full bg-[#7C3AED]" style={{ width: `${Math.round((user.xpIntoLevel / user.xpPerLevel) * 100)}%` }} />
               </div>
-            </Card>
+            </StatTile>
+          ) : (
+            <StatTile icon="campaign" color="#7C3AED" label="Duyurular" value={anns.data?.length ?? "—"} />
           )}
         </div>
 
-        <div className="lg:col-span-5 flex flex-col gap-gutter-xl">
-          {isAgent && (
-            <Card className="p-card-pad flex flex-col gap-gutter-md" id="ai-coach">
-              <SectionTitle icon="auto_awesome" title="AI Koç: Sıradaki En İyi Aksiyon" />
-              {data.insights.length === 0 && <Empty icon="auto_awesome" text="Şu an öneri yok." />}
-              {data.insights.map((i, idx) => (
-                <div key={idx} className={cx("p-gutter-md rounded border flex flex-col gap-gutter-xs",
-                  i.priority === "high" ? "border-amber/40 bg-amber-container/40" : "border-outline-variant bg-surface-subtle")}>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-label text-label-lg">{i.title}</p>
-                    <Pill tone="amber">+{i.xp} XP</Pill>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 flex flex-col gap-6">
+            <ActionStream cards={data.actionStream} onOpen={openCard} />
+            {!isAgent && (
+              <Card className="p-6 flex flex-col gap-5">
+                <Heading icon="dashboard_customize" title="Hızlı erişim" />
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { href: "/team", icon: "analytics", label: "Takım performansı", show: true },
+                    { href: "/shifts", icon: "event_available", label: "Vardiya onayları", show: true },
+                    { href: "/coaching", icon: "rate_review", label: "Kalite değerlendirmesi", show: user.role !== "Planning" },
+                    { href: "/rewards", icon: "redeem", label: "Ödül talepleri", show: true },
+                  ].filter((x) => x.show).map((x) => (
+                    <Link key={x.href} href={x.href} className="flex flex-col items-start gap-3 p-4 rounded-md border border-outline-variant hover:bg-primary-container/50 hover:border-primary transition-colors">
+                      <Icon name={x.icon} className="text-[26px] text-primary" />
+                      <span className="font-label text-label-lg">{x.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </Card>
+            )}
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            {isAgent && data.insights.length > 0 && (
+              <Card className="p-6 flex flex-col gap-4" id="ai-coach">
+                <Heading icon="auto_awesome" title="AI Koç önerisi" color="#7C3AED" />
+                {data.insights.slice(0, 2).map((i, idx) => (
+                  <div key={idx} className={cx("p-4 rounded-md border flex items-center gap-3",
+                    i.priority === "high" ? "border-amber/40 bg-amber-container/40" : "border-outline-variant bg-surface-subtle")}>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-label text-label-lg">{i.title}</p>
+                      <p className="font-body text-body-sm text-on-surface-muted line-clamp-2">{i.body}</p>
+                    </div>
+                    {i.actionType === "training" && i.actionId ? (
+                      <Button onClick={() => router.push(`/learning/${i.actionId}`)} aria-label="Mikro-rehberi aç" className="shrink-0">
+                        <Icon name="play_arrow" className="text-[18px]" /> +{i.xp}
+                      </Button>
+                    ) : <Pill tone="amber">+{i.xp} XP</Pill>}
                   </div>
-                  <p className="font-body text-body-sm text-on-surface-subtle">{i.body}</p>
-                  {i.actionType === "training" && i.actionId && (
-                    <div className="flex justify-end"><Button onClick={() => router.push(`/learning/${i.actionId}`)}><Icon name="play_circle" className="text-[18px]" /> Mikro-rehberi aç</Button></div>
-                  )}
-                </div>
-              ))}
+                ))}
+              </Card>
+            )}
+
+            {shift && (
+              <Card className="p-6 flex flex-col gap-4">
+                <Heading icon="calendar_clock" title="Bugünkü vardiyam"
+                  right={<Link href="/shifts" className="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1">Takvim <Icon name="chevron_right" className="text-[18px]" /></Link>} />
+                <ShiftTimeline shift={shift} />
+              </Card>
+            )}
+
+            {(user.role === "Agent" || user.role === "TeamLeader") && <PulseWidget answered={data.pulseAnsweredToday} onDone={reload} />}
+
+            <Card className="p-6 flex flex-col gap-4">
+              <Heading icon="campaign" title="Duyurular" color="#2563EB" />
+              <ul className="flex flex-col gap-2">
+                {(anns.data ?? []).slice(0, 4).map((a) => {
+                  const critical = a.priority === "Critical";
+                  const pending = isAgent && a.requiresAck && !a.acknowledgedAtUtc;
+                  return (
+                    <li key={a.id}>
+                      <button type="button" onClick={() => setOpen(a)}
+                        className="w-full text-left p-3 rounded-md border border-outline-variant hover:bg-surface-subtle flex items-center gap-3">
+                        <Icon name={critical ? "error" : "info"} filled className={cx("text-[20px] shrink-0", critical ? "text-error" : "text-[#2563EB]")} />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-label text-label-lg truncate">{a.title}</p>
+                          <p className="font-mono text-mono-sm text-text-muted">{relative(a.publishedAtUtc)}</p>
+                        </div>
+                        {a.requiresAck && (a.acknowledgedAtUtc
+                          ? <Icon name="check_circle" filled className="text-[20px] text-success" />
+                          : pending ? <Pill tone="warning">Onayla</Pill> : null)}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {anns.data?.length === 0 && <Empty text="Duyuru yok." />}
             </Card>
-          )}
-
-          {shift && (
-            <Card className="p-card-pad flex flex-col gap-gutter-md">
-              <SectionTitle icon="schedule" title="Bugünkü Vardiyam" right={<Link href="/shifts" className="font-label text-label-sm text-primary hover:underline">Takvim</Link>} />
-              <ShiftTimeline shift={shift} />
-            </Card>
-          )}
-
-          {(user.role === "Agent" || user.role === "TeamLeader") && <PulseWidget answered={data.pulseAnsweredToday} onDone={reload} />}
-
-          <Card className="p-card-pad flex flex-col gap-gutter-md">
-            <SectionTitle icon="campaign" title="Duyurular" />
-            {(anns.data ?? []).slice(0, 6).map((a) => (
-              <button key={a.id} type="button" onClick={() => setOpen(a)}
-                className="text-left p-gutter-md rounded border border-outline-variant hover:bg-surface-subtle flex flex-col gap-1">
-                <div className="flex items-center gap-gutter-sm flex-wrap">
-                  {a.priority === "Critical" && <Pill tone="error">Kritik</Pill>}
-                  <span className="font-label text-label-lg">{a.title}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-mono-sm text-on-surface-muted">{a.publisherName} • {relative(a.publishedAtUtc)}</span>
-                  {a.requiresAck && (a.acknowledgedAtUtc ? <Pill tone="success">Onaylandı</Pill> : isAgent ? <Pill tone="warning">Onay bekliyor</Pill> : null)}
-                </div>
-              </button>
-            ))}
-            {anns.data?.length === 0 && <Empty text="Duyuru yok." />}
-          </Card>
+          </div>
         </div>
+
+        {/* ── Alt kısım: uzun vadeli performans (MT) ─────────── */}
+        {isAgent && <PerformanceSection />}
       </div>
 
       {open && <AnnouncementModal a={open} onClose={() => { setOpen(null); router.replace("/"); }} onDone={() => { setOpen(null); router.replace("/"); reload(); anns.reload(); }} />}

@@ -1,4 +1,4 @@
-"""masam — Smart Analytics & Coaching Engine (FastAPI)."""
+"""Masam — Smart Analytics & Coaching Engine (FastAPI)."""
 
 import asyncio
 import logging
@@ -30,7 +30,7 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="masam AI Coaching Service", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Masam AI Coaching Service", version="1.0.0", lifespan=lifespan)
 
 
 @app.get("/health")

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSession } from "@/lib/session";
 import { relative, roleLabel } from "@/lib/format";
 import type { Role } from "@/lib/types";
+import { MasamLogo, MasamMark } from "./Logo";
 import { Avatar, Icon, ProgressRing, cx } from "./ui";
 
 const NAV: { href: string; label: string; icon: string; roles?: Role[] }[] = [
@@ -44,15 +45,9 @@ function Sidebar() {
   return (
     <aside className="hidden md:flex w-[240px] shrink-0 bg-surface-card border-r border-outline-variant min-h-screen flex-col justify-between p-gutter-lg sticky top-0 h-screen">
       <div className="flex flex-col gap-gutter-xl">
-        <div className="flex items-center gap-gutter-md px-1">
-          <div className="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
-            <Icon name="account_balance" className="text-[20px]" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-headline text-title-md text-on-surface leading-tight">masam</p>
-            <p className="font-label text-label-sm text-on-surface-muted">Temsilci Deneyimi</p>
-          </div>
-        </div>
+        <Link href="/" aria-label="Masam ana sayfa" className="px-1">
+          <MasamLogo />
+        </Link>
 
         <div className="bg-surface-subtle border border-outline-variant rounded-md p-2.5 flex items-center gap-2.5">
           <ProgressRing value={user.xpIntoLevel / user.xpPerLevel}>
@@ -149,6 +144,8 @@ export function Shell({ title, badge, children }: { title: string; badge?: React
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-20 bg-surface-card border-b border-outline-variant px-page-pad py-3.5 flex flex-wrap items-center justify-between gap-gutter-lg">
           <div className="flex flex-wrap items-center gap-gutter-lg">
+            {/* Sidebar (with the full logo) is hidden on small screens; keep the mark in the same top-left spot. */}
+            <Link href="/" aria-label="Masam ana sayfa" className="md:hidden"><MasamMark size={36} /></Link>
             <h1 className="font-headline text-headline-md text-on-surface">{title}</h1>
             {badge}
           </div>
@@ -160,7 +157,7 @@ export function Shell({ title, badge, children }: { title: string; badge?: React
             </button>
           </div>
         </header>
-        <main className="p-page-pad flex flex-col gap-gutter-xl">{children}</main>
+        <main className="p-page-pad lg:p-8 flex flex-col gap-gutter-xl w-full max-w-[1440px] mx-auto">{children}</main>
       </div>
     </div>
   );

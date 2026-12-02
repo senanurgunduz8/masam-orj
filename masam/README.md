@@ -1,4 +1,4 @@
-# masam — Çağrı Merkezi Operasyon, Koçluk ve Etkileşim Ekosistemi
+# Masam — Çağrı Merkezi Operasyon, Koçluk ve Etkileşim Ekosistemi
 
 PRD v2.0'a göre kurulmuş hibrit mikroservis: **.NET 8** çekirdek backend, **Python (FastAPI)** AI koçluk servisi, **Next.js 15 + Tailwind** arayüz (Stitch tasarım token'larıyla).
 

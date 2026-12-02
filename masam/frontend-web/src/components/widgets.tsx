@@ -2,71 +2,10 @@
 
 import { useState } from "react";
 import { post } from "@/lib/api";
-import { activityLabel, dateTime, num, time } from "@/lib/format";
+import { activityLabel, dateTime, time } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import type { Announcement, KpiPoint, KpiSummary, Shift } from "@/lib/types";
+import type { Announcement, Shift } from "@/lib/types";
 import { Button, Card, Icon, Pill, SectionTitle, cx } from "./ui";
-
-export function Sparkline({ values, color = "#00684A", target, invert }: { values: number[]; color?: string; target?: number; invert?: boolean }) {
-  if (values.length < 2) return null;
-  const w = 120, h = 32;
-  const all = target != null ? [...values, target] : values;
-  const min = Math.min(...all), max = Math.max(...all);
-  const y = (v: number) => (max === min ? h / 2 : h - 2 - ((v - min) / (max - min)) * (h - 4));
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${y(v)}`).join(" ");
-  const last = values[values.length - 1];
-  const good = target == null ? true : invert ? last <= target : last >= target;
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden className="overflow-visible">
-      {target != null && <line x1={0} x2={w} y1={y(target)} y2={y(target)} stroke="#CBD5E1" strokeDasharray="3 3" />}
-      <polyline points={pts} fill="none" stroke={color} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={w} cy={y(last)} r={2.5} fill={good ? "#047857" : "#B91C1C"} />
-    </svg>
-  );
-}
-
-const METRIC_META: Record<string, { unit: string; trend: (p: KpiPoint) => number; digits: number }> = {
-  fcr: { unit: "%", trend: (p) => p.fcr, digits: 1 },
-  nps: { unit: "", trend: (p) => p.nps, digits: 0 },
-  aht: { unit: " sn", trend: (p) => p.ahtSeconds, digits: 0 },
-  quality: { unit: "/100", trend: (p) => p.qualityScore, digits: 0 },
-};
-
-/** Personal KPI scorecard with What-If simulation (PRD M1). */
-export function KpiCard({ kpi, title = "Kişisel KPI Karnesi" }: { kpi: KpiSummary; title?: string }) {
-  return (
-    <Card className="p-card-pad flex flex-col gap-gutter-md">
-      <SectionTitle icon="monitoring" title={title} right={<span className="font-label text-label-sm text-on-surface-muted">Ay başından beri • {kpi.daysWorked} gün • {num(kpi.calls)} çağrı</span>} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-        {kpi.whatIf.map((m) => {
-          const meta = METRIC_META[m.key];
-          return (
-            <div key={m.key} className="p-gutter-md rounded border border-outline-variant bg-surface-subtle flex flex-col gap-gutter-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-label text-label-sm text-on-surface-muted uppercase">{m.label}</span>
-                <Pill tone={m.onTrack ? "success" : "warning"}>{m.onTrack ? "Hedefte" : "Hedef altı"}</Pill>
-              </div>
-              <div className="flex items-end justify-between gap-2">
-                <p className="font-display text-headline-lg tabular-nums">{num(m.current, meta.digits)}<span className="text-body-sm text-on-surface-muted font-body">{meta.unit}</span></p>
-                <Sparkline values={kpi.trend.map(meta.trend)} target={m.target} invert={!m.higherIsBetter} />
-              </div>
-              <p className="font-body text-body-sm text-on-surface-subtle">
-                Hedef <b className="tabular-nums">{num(m.target, meta.digits)}{meta.unit}</b>
-                {m.requiredDailyAvg != null && m.daysRemaining > 0 && (
-                  m.onTrack
-                    ? <> • Kalan {m.daysRemaining} günde {m.higherIsBetter ? "en az" : "en fazla"} <b className="tabular-nums">{num(m.requiredDailyAvg, meta.digits)}{meta.unit}</b> ile hedefte kalırsın.</>
-                    : m.attainable
-                      ? <> • What-if: kalan {m.daysRemaining} günde günlük ort. <b className="tabular-nums text-on-amber-container">{num(m.requiredDailyAvg, meta.digits)}{meta.unit}</b> gerekli.</>
-                      : <> • Bu ay hedef matematiksel olarak zor; gelecek aya odaklan.</>
-                )}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
 
 const ACT_COLOR: Record<string, string> = { Break: "bg-amber", Lunch: "bg-amber/70", Training: "bg-primary", Coaching: "bg-[#7C3AED]" };
 

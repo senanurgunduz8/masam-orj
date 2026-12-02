@@ -6,7 +6,8 @@ import { api } from "@/lib/api";
 import { roleLabel } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { DemoUser } from "@/lib/types";
-import { Avatar, Button, ErrorBox, Icon, inputCls } from "@/components/ui";
+import { MasamLogo } from "@/components/Logo";
+import { Avatar, Button, ErrorBox, inputCls } from "@/components/ui";
 
 const FEATURED = ["A1001", "TL100", "P001", "Q001", "HQ001"];
 
@@ -33,13 +34,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-page-pad bg-surface">
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
         <div className="bg-surface-card border border-outline-variant rounded-lg shadow-sm p-8 flex flex-col gap-gutter-lg">
-          <div className="flex items-center gap-gutter-md">
-            <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center"><Icon name="account_balance" className="text-[22px]" /></div>
-            <div>
-              <p className="font-headline text-headline-md">masam</p>
-              <p className="font-label text-label-sm text-on-surface-muted">Temsilci Deneyim Ekosistemi</p>
-            </div>
-          </div>
+          <MasamLogo size="lg" />
           <h1 className="font-display text-headline-lg">Vardiyana hazır mısın?</h1>
           <form className="flex flex-col gap-gutter-md" onSubmit={(e) => { e.preventDefault(); go(employeeNo); }}>
             <label className="flex flex-col gap-1">
