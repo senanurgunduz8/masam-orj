@@ -149,7 +149,7 @@ function TeamDay() {
   const shifts = useApi<Shift[]>(`shifts/team?date=${date}`, [date]);
   return (
     <Card className="p-card-pad flex flex-col gap-gutter-md">
-      <SectionTitle icon="groups" title="Ekip Vardiya Görünümü" right={<input type="date" className={`${inputCls} w-40`} value={date} onChange={(e) => setDate(e.target.value)} />} />
+      <SectionTitle icon="groups" title="Ekip Vardiya Görünümü" right={<input type="date" className={`${inputCls} !w-40`} value={date} onChange={(e) => setDate(e.target.value)} />} />
       {shifts.loading && <Loading />}
       {shifts.data?.length === 0 && <Empty text="Bu tarihte vardiya yok." />}
       <div className="flex flex-col divide-y divide-outline-variant max-h-[560px] overflow-y-auto">

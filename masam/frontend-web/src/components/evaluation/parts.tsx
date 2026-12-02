@@ -17,13 +17,13 @@ export function PeriodFilter({ value, onChange, years }: { value: Period; onChan
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Icon name="date_range" className="text-[20px] text-on-surface-muted" />
-      <select aria-label="Yıl" className={cx(inputCls, "w-auto")} value={value.year} onChange={(e) => onChange({ year: Number(e.target.value), quarter: 0, month: -1 })}>
+      <select aria-label="Yıl" className={cx(inputCls, "!w-auto")} value={value.year} onChange={(e) => onChange({ year: Number(e.target.value), quarter: 0, month: -1 })}>
         {years.map((y) => <option key={y} value={y}>{y}</option>)}
       </select>
-      <select aria-label="Çeyrek" className={cx(inputCls, "w-auto")} value={value.quarter} onChange={(e) => onChange({ ...value, quarter: Number(e.target.value), month: -1 })}>
+      <select aria-label="Çeyrek" className={cx(inputCls, "!w-auto")} value={value.quarter} onChange={(e) => onChange({ ...value, quarter: Number(e.target.value), month: -1 })}>
         <option value={0}>Tüm yıl</option>{[1, 2, 3, 4].map((q) => <option key={q} value={q}>{q}. çeyrek</option>)}
       </select>
-      <select aria-label="Ay" className={cx(inputCls, "w-auto")} value={value.month} onChange={(e) => { const m = Number(e.target.value); onChange({ ...value, month: m, quarter: m >= 0 ? Math.floor(m / 3) + 1 : value.quarter }); }}>
+      <select aria-label="Ay" className={cx(inputCls, "!w-auto")} value={value.month} onChange={(e) => { const m = Number(e.target.value); onChange({ ...value, month: m, quarter: m >= 0 ? Math.floor(m / 3) + 1 : value.quarter }); }}>
         <option value={-1}>Tüm aylar</option>
         {MONTHS_TR.map((m, i) => (value.quarter === 0 || Math.floor(i / 3) + 1 === value.quarter) && <option key={m} value={i}>{m}</option>)}
       </select>

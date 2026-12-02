@@ -63,7 +63,7 @@ function EvaluationInner() {
             {tab === "overview" && (
               <>
                 {viewRole !== "TeamLeader" && (
-                  <select className={cx(inputCls, "w-auto self-start")} value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label="Ekip">
+                  <select className={cx(inputCls, "!w-auto self-start")} value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label="Ekip">
                     <option value="">Tüm ekipler</option>{TEAMS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                 )}
@@ -82,7 +82,7 @@ function EvaluationInner() {
             ) : (
               <>
                 {viewRole !== "TeamLeader" && (
-                  <select className={cx(inputCls, "w-auto self-start")} value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label="Ekip">
+                  <select className={cx(inputCls, "!w-auto self-start")} value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} aria-label="Ekip">
                     <option value="">Tüm ekipler</option>{TEAMS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                 )}

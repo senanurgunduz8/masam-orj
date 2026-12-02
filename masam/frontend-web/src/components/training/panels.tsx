@@ -99,17 +99,17 @@ export function TrackingPanel({ fixedAgentId }: { fixedAgentId?: string }) {
       {!fixedAgentId && (
         <div className="flex flex-wrap gap-2">
           {access.scope === "all" && (
-            <select className={cx(inputCls, "w-auto")} value={team} onChange={(e) => { setTeam(e.target.value); setAgent(""); }} aria-label="Ekip">
+            <select className={cx(inputCls, "!w-auto")} value={team} onChange={(e) => { setTeam(e.target.value); setAgent(""); }} aria-label="Ekip">
               <option value="">Tüm ekipler</option>{TEAMS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           )}
-          <select className={cx(inputCls, "w-auto")} value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="MT">
+          <select className={cx(inputCls, "!w-auto")} value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="MT">
             <option value="">Tüm MT'ler</option>{scopeAgents.filter((a) => !team || a.teamId === team).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
-          <select className={cx(inputCls, "w-auto")} value={type} onChange={(e) => setType(e.target.value as TrainingType | "")} aria-label="Tip">
+          <select className={cx(inputCls, "!w-auto")} value={type} onChange={(e) => setType(e.target.value as TrainingType | "")} aria-label="Tip">
             <option value="">Tüm tipler</option>{(Object.keys(TYPE_META) as TrainingType[]).map((t) => <option key={t} value={t}>{TYPE_META[t].label}</option>)}
           </select>
-          <select className={cx(inputCls, "w-auto max-w-[260px]")} value={training} onChange={(e) => setTraining(e.target.value)} aria-label="Eğitim">
+          <select className={cx(inputCls, "!w-auto max-w-[260px]")} value={training} onChange={(e) => setTraining(e.target.value)} aria-label="Eğitim">
             <option value="">Tüm eğitimler</option>{titles.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
@@ -400,7 +400,7 @@ export function InteractionsPanel() {
             <Icon name={icon} className="text-[18px]" /> {label}{badge ? <span className="min-w-5 h-5 px-1 rounded-full bg-error text-on-error text-label-sm inline-flex items-center justify-center">{badge}</span> : null}
           </button>
         ))}
-        <select className={cx(inputCls, "w-auto ml-auto")} value={sid} onChange={(e) => setSid(e.target.value)} aria-label="Eğitim">
+        <select className={cx(inputCls, "!w-auto ml-auto")} value={sid} onChange={(e) => setSid(e.target.value)} aria-label="Eğitim">
           <option value="">Tüm sınıf içi eğitimler</option>{sessions.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
       </div>

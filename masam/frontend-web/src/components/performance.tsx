@@ -113,7 +113,7 @@ export function Karnem({ result }: { result: ScorecardResult }) {
         <Pill tone="neutral"><Icon name="calendar_month" className="text-[14px]" /> {MOCK_PERIOD_LABEL}</Pill>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[300px_1fr] gap-8 lg:gap-10 items-start">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
             <ScoreGauge value={result.net} max={result.total} color={band.color} />
@@ -128,20 +128,21 @@ export function Karnem({ result }: { result: ScorecardResult }) {
           </div>
 
           <div className="w-full grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-md bg-surface-subtle border border-outline-variant py-2">
-              <p className="font-label text-label-sm text-on-surface-muted">Brüt</p>
+            <div className="rounded-md bg-surface-subtle border border-outline-variant py-2 px-1 flex flex-col items-center">
+              <p className="font-label text-label-sm text-on-surface-muted whitespace-nowrap">Brüt</p>
               <p className="font-display text-title-md tabular-nums">{fmt(result.gross)}</p>
+              <p className="font-label text-[10px] text-text-muted whitespace-nowrap">puan</p>
             </div>
-            <div className={cx("rounded-md border py-2", result.complaints ? "bg-error-container border-error/20" : "bg-surface-subtle border-outline-variant")}
+            <div className={cx("rounded-md border py-2 px-1 flex flex-col items-center", result.complaints ? "bg-error-container border-error/20" : "bg-surface-subtle border-outline-variant")}
               title={`Her şikâyet ${COMPLAINT_PENALTY.pointsPerComplaint} puan düşürür`}>
-              <p className="font-label text-label-sm text-on-error-container inline-flex items-center gap-1 justify-center">
-                <Icon name="sentiment_dissatisfied" className="text-[14px]" /> {result.complaints} şikâyet
-              </p>
-              <p className="font-display text-title-md tabular-nums text-error">−{fmt(result.penalty)}</p>
+              <p className="font-label text-label-sm text-on-error-container whitespace-nowrap">Şikâyet</p>
+              <p className="font-display text-title-md tabular-nums text-error whitespace-nowrap">−{fmt(result.penalty)}</p>
+              <p className="font-label text-[10px] text-on-error-container whitespace-nowrap">{result.complaints} adet</p>
             </div>
-            <div className="rounded-md border py-2" style={{ borderColor: `${band.color}55`, background: `${band.color}12` }}>
-              <p className="font-label text-label-sm text-on-surface-muted">Net</p>
+            <div className="rounded-md border py-2 px-1 flex flex-col items-center" style={{ borderColor: `${band.color}55`, background: `${band.color}12` }}>
+              <p className="font-label text-label-sm text-on-surface-muted whitespace-nowrap">Net</p>
               <p className="font-display text-title-md tabular-nums" style={{ color: band.color }}>{fmt(result.net)}</p>
+              <p className="font-label text-[10px] whitespace-nowrap" style={{ color: band.color }}>{band.label}</p>
             </div>
           </div>
         </div>
@@ -165,7 +166,7 @@ function ScoreTrend({ current }: { current: number }) {
   const prev = data[data.length - 2]?.score ?? current;
   const delta = current - prev;
   return (
-    <Card className="p-6 flex flex-col gap-5">
+    <Card className="p-6 flex flex-col gap-5 flex-1">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Icon name="show_chart" className="text-[22px] text-primary" />
@@ -210,7 +211,7 @@ function ScoreTrend({ current }: { current: number }) {
 
 function Goals() {
   return (
-    <Card className="p-6 flex flex-col gap-5">
+    <Card className="p-6 flex flex-col gap-5 flex-1">
       <div className="flex items-center gap-2">
         <Icon name="flag" className="text-[22px] text-primary" />
         <h3 className="font-headline text-headline-md">Hedeflerim</h3>
@@ -265,12 +266,11 @@ export function PerformanceSection() {
           <p className="font-body text-body-sm text-on-surface-muted">Dönem karnen ve uzun vadeli hedeflerin</p>
         </div>
       </div>
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8"><Karnem result={result} /></div>
-        <div className="xl:col-span-4 flex flex-col gap-6">
-          <ScoreTrend current={result.net} />
-          <Goals />
-        </div>
+      {/* Karnem tam genişlik; altında Dönem trendi (7) | Hedeflerim (5), eşit boyda. */}
+      <Karnem result={result} />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 flex flex-col min-w-0"><ScoreTrend current={result.net} /></div>
+        <div className="lg:col-span-5 flex flex-col min-w-0"><Goals /></div>
       </div>
     </section>
   );

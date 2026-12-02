@@ -55,7 +55,7 @@ function CoachingInner() {
         <>
           <div className="flex flex-wrap gap-2 items-center">
             {viewRole !== "TeamLeader" && (
-              <select className={cx(inputCls, "w-auto")} value={team} onChange={(e) => setTeam(e.target.value)} aria-label="Ekip">
+              <select className={cx(inputCls, "!w-auto")} value={team} onChange={(e) => setTeam(e.target.value)} aria-label="Ekip">
                 <option value="">Tüm ekipler</option>{TEAMS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             )}

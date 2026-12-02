@@ -377,7 +377,7 @@ export function KpiSettings() {
                     {c.metrics.map((m) => (
                       <li key={m.key} className="flex items-center gap-3">
                         <span className="flex-1 font-label text-label-lg">{m.label}</span>
-                        <input type="number" min={0} className={cx(inputCls, "w-20")} value={m.weight} onChange={(e) => setMetric(c.key, m.key, Number(e.target.value))} aria-label={`${m.label} ağırlığı`} />
+                        <input type="number" min={0} className={cx(inputCls, "!w-20")} value={m.weight} onChange={(e) => setMetric(c.key, m.key, Number(e.target.value))} aria-label={`${m.label} ağırlığı`} />
                       </li>
                     ))}
                   </ul>

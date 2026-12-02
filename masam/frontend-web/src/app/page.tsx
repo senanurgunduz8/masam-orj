@@ -54,9 +54,9 @@ function StatTile({ icon, color, label, value, children }: { icon: string; color
   );
 }
 
-function ActionStream({ cards, onOpen }: { cards: ActionCard[]; onOpen: (c: ActionCard) => void }) {
+function ActionStream({ cards, onOpen, className }: { cards: ActionCard[]; onOpen: (c: ActionCard) => void; className?: string }) {
   return (
-    <Card className="p-6 flex flex-col gap-5">
+    <Card className={cx("p-6 flex flex-col gap-5", className)}>
       <Heading icon="bolt" title="Bugün yapılacaklar" color="#D97706" right={<Pill tone="neutral">{cards.length}</Pill>} />
       {cards.length === 0 && <Empty icon="task_alt" text="Bekleyen aksiyon yok — harika gidiyorsun!" />}
       <ul className="flex flex-col gap-3">
@@ -134,61 +134,64 @@ function CockpitInner() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <ActionStream cards={data.actionStream} onOpen={openCard} />
-            {!isAgent && (
-              <Card className="p-6 flex flex-col gap-5">
-                <Heading icon="dashboard_customize" title="Hızlı erişim" />
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { href: "/team", icon: "analytics", label: "Takım performansı", show: true },
-                    { href: "/shifts", icon: "event_available", label: "Vardiya onayları", show: true },
-                    { href: "/evaluation", icon: "fact_check", label: "Çağrı değerlendirme", show: user.role !== "Planning" },
-                    { href: "/rewards", icon: "redeem", label: "Ödül talepleri", show: true },
-                  ].filter((x) => x.show).map((x) => (
-                    <Link key={x.href} href={x.href} className="flex flex-col items-start gap-3 p-4 rounded-md border border-outline-variant hover:bg-primary-container/50 hover:border-primary transition-colors">
-                      <Icon name={x.icon} className="text-[26px] text-primary" />
-                      <span className="font-label text-label-lg">{x.label}</span>
-                    </Link>
-                  ))}
-                </div>
-              </Card>
-            )}
-          </div>
-
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            {isAgent && data.insights.length > 0 && (
-              <Card className="p-6 flex flex-col gap-4" id="ai-coach">
-                <Heading icon="auto_awesome" title="AI Koç önerisi" color="#7C3AED" />
-                {data.insights.slice(0, 2).map((i, idx) => (
-                  <div key={idx} className={cx("p-4 rounded-md border flex items-center gap-3",
-                    i.priority === "high" ? "border-amber/40 bg-amber-container/40" : "border-outline-variant bg-surface-subtle")}>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-label text-label-lg">{i.title}</p>
-                      <p className="font-body text-body-sm text-on-surface-muted line-clamp-2">{i.body}</p>
-                    </div>
-                    {i.actionType === "training" && i.actionId ? (
-                      <Button onClick={() => router.push(`/learning/${i.actionId}`)} aria-label="Mikro-rehberi aç" className="shrink-0">
-                        <Icon name="play_arrow" className="text-[18px]" /> +{i.xp}
-                      </Button>
-                    ) : <Pill tone="amber">+{i.xp} XP</Pill>}
+        {/*
+          Yerleşim — satırlardaki kartlar eşit boyda uzar, boş alan kalmaz. Telefonda tek sütun, bu sırayla.
+            MT:            yapılacaklar (8) | AI Koç (4)  •  vardiyam + nabız (8) | duyurular (4)
+            Diğer roller:  hızlı erişim şeridi  •  yapılacaklar + vardiya (8) | duyurular (4)  •  nabız (TL, tam genişlik)
+        */}
+        {(() => {
+          const aiCard = isAgent && data.insights.length > 0 ? (
+            <Card className="p-6 flex flex-col gap-4 flex-1" id="ai-coach">
+              <Heading icon="auto_awesome" title="AI Koç önerisi" color="#7C3AED" />
+              {data.insights.slice(0, 2).map((i, idx) => (
+                <div key={idx} className={cx("p-4 rounded-md border flex items-center gap-3",
+                  i.priority === "high" ? "border-amber/40 bg-amber-container/40" : "border-outline-variant bg-surface-subtle")}>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-label text-label-lg">{i.title}</p>
+                    <p className="font-body text-body-sm text-on-surface-muted line-clamp-2">{i.body}</p>
                   </div>
+                  {i.actionType === "training" && i.actionId ? (
+                    <Button onClick={() => router.push(`/learning/${i.actionId}`)} aria-label="Mikro-rehberi aç" className="shrink-0">
+                      <Icon name="play_arrow" className="text-[18px]" /> +{i.xp}
+                    </Button>
+                  ) : <Pill tone="amber">+{i.xp} XP</Pill>}
+                </div>
+              ))}
+            </Card>
+          ) : null;
+
+          // MT dışındaki roller: özet kutucukların altında tek satırlık hızlı erişim şeridi.
+          const quickStrip = !isAgent ? (
+            <Card className="p-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  { href: "/team", icon: "analytics", label: "Takım performansı", show: true },
+                  { href: "/shifts", icon: "event_available", label: "Vardiya onayları", show: true },
+                  { href: "/evaluation", icon: "fact_check", label: "Çağrı değerlendirme", show: user.role !== "Planning" },
+                  { href: "/rewards", icon: "redeem", label: "Ödül talepleri", show: true },
+                ].filter((x) => x.show).map((x) => (
+                  <Link key={x.href} href={x.href} className="flex items-center gap-3 p-3 rounded-md border border-outline-variant hover:bg-primary-container/50 hover:border-primary transition-colors">
+                    <Icon name={x.icon} className="text-[24px] text-primary shrink-0" />
+                    <span className="font-label text-label-lg flex-1 min-w-0">{x.label}</span>
+                    <Icon name="chevron_right" className="text-[18px] text-on-surface-muted shrink-0" />
+                  </Link>
                 ))}
-              </Card>
-            )}
+              </div>
+            </Card>
+          ) : null;
 
-            {shift && (
-              <Card className="p-6 flex flex-col gap-4">
-                <Heading icon="calendar_clock" title="Bugünkü vardiyam"
-                  right={<Link href="/shifts" className="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1">Takvim <Icon name="chevron_right" className="text-[18px]" /></Link>} />
-                <ShiftTimeline shift={shift} />
-              </Card>
-            )}
+          const shiftCard = shift ? (
+            <Card className="p-6 flex flex-col gap-4 flex-1">
+              <Heading icon="calendar_clock" title="Bugünkü vardiyam"
+                right={<Link href="/shifts" className="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1">Takvim <Icon name="chevron_right" className="text-[18px]" /></Link>} />
+              <ShiftTimeline shift={shift} />
+            </Card>
+          ) : null;
 
-            {(user.role === "Agent" || user.role === "TeamLeader") && <PulseWidget answered={data.pulseAnsweredToday} onDone={reload} />}
+          const pulse = isAgent || user.role === "TeamLeader" ? <PulseWidget answered={data.pulseAnsweredToday} onDone={reload} /> : null;
 
-            <Card className="p-6 flex flex-col gap-4">
+          const annCard = (
+            <Card className="p-6 flex flex-col gap-4 flex-1">
               <Heading icon="campaign" title="Duyurular" color="#2563EB" />
               <ul className="flex flex-col gap-2">
                 {(anns.data ?? []).slice(0, 4).map((a) => {
@@ -213,8 +216,46 @@ function CockpitInner() {
               </ul>
               {anns.data?.length === 0 && <Empty text="Duyuru yok." />}
             </Card>
-          </div>
-        </div>
+          );
+
+          const row = "grid grid-cols-1 lg:grid-cols-12 gap-6";
+          const stack = "flex flex-col gap-6 min-w-0";
+
+          if (isAgent) {
+            // MT: 1. satır yapılacaklar | AI Koç • 2. satır vardiyam + nabız | duyurular
+            const hasBottom = !!(shiftCard || pulse);
+            return (
+              <>
+                <div className={row}>
+                  <div className={cx("lg:col-span-8", stack)}><ActionStream cards={data.actionStream} onOpen={openCard} className="flex-1" /></div>
+                  <div className={cx("lg:col-span-4", stack)}>{aiCard}{!hasBottom || !aiCard ? annCard : null}</div>
+                </div>
+                {hasBottom && aiCard && (
+                  <div className={row}>
+                    <div className={cx("lg:col-span-8", stack)}>{shiftCard}{pulse}</div>
+                    <div className={cx("lg:col-span-4", stack)}>{annCard}</div>
+                  </div>
+                )}
+                {hasBottom && !aiCard && <div className={cx(row, "items-start")}><div className={cx("lg:col-span-12", stack)}>{shiftCard}{pulse}</div></div>}
+              </>
+            );
+          }
+
+          // Diğer roller: hızlı erişim şeridi • yapılacaklar (+ vardiya) | duyurular • nabız (TL) tam genişlik
+          return (
+            <>
+              {quickStrip}
+              <div className={row}>
+                <div className={cx("lg:col-span-8", stack)}>
+                  <ActionStream cards={data.actionStream} onOpen={openCard} className="flex-1" />
+                  {shiftCard}
+                </div>
+                <div className={cx("lg:col-span-4", stack)}>{annCard}</div>
+              </div>
+              {pulse}
+            </>
+          );
+        })()}
 
         {/* ── Alt kısım: uzun vadeli performans (MT) ─────────── */}
         {isAgent && <PerformanceSection />}
