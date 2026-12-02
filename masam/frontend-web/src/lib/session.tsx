@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { HubConnection, HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
-import { API_URL, ApiError, api, getToken, post, setToken } from "./api";
+import { API_URL, ApiError, STATIC_MODE, api, getToken, post, setToken } from "./api";
 import type { NotificationItem, User } from "./types";
 
 interface Toast { id: number; title: string; body?: string; tone: "info" | "success" | "error" }
@@ -60,6 +60,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) return;
     reloadNotifications().catch(() => {});
+    if (STATIC_MODE) return; // çevrimdışı sürümde canlı bağlantı yok
     const conn = new HubConnectionBuilder()
       .withUrl(`${API_URL}/hubs/notifications`, { accessTokenFactory: () => getToken() ?? "" })
       .withAutomaticReconnect()

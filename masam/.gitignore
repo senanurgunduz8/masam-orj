@@ -13,3 +13,4 @@ __pycache__/
 .env*.local
 next-env.d.ts
 .logs/
+frontend-web/scripts/.cache/

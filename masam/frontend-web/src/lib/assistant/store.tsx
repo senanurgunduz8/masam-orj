@@ -9,6 +9,8 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ROLE_ACCESS } from "@/config/training.permissions";
 import { useTraining } from "@/lib/training-store";
+import { STATIC_MODE } from "@/lib/api";
+import { OFFLINE_HELP, compose, planTool } from "./offline";
 import { useAssistantTools, type ToolCard } from "./tools";
 
 interface ApiMessage { role: "user" | "assistant" | "tool"; content: string | null; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[]; tool_call_id?: string }
@@ -68,6 +70,19 @@ function useAssistantState() {
       page, scope: SCOPE_LABEL[access.scope], restricted: tools.restricted,
     };
     try {
+      if (STATIC_MODE) {
+        // Çevrimdışı: aynı yetki kontrollü araç, kalıp cevap (dil modeli yok).
+        await new Promise((r) => setTimeout(r, 350));
+        const plan = planTool(question);
+        if (!plan) { setItems((l) => [...l, { id: `a${uid}`, from: "assistant", text: OFFLINE_HELP }]); return; }
+        setBusy(`${tools.labelOf(plan.name)} bakılıyor`);
+        const out = tools.execute(plan.name, JSON.stringify(plan.args));
+        const text = compose(plan.name, out.data as Record<string, unknown>);
+        const ok = !(out.data as { durum?: string }).durum;
+        setItems((l) => [...l, { id: `a${uid}`, from: "assistant", text, cards: ok && out.card ? [out.card] : [], links: ok && out.link ? [out.link] : [], sources: [out.label] }]);
+        api.current.push({ role: "assistant", content: text });
+        return;
+      }
       for (let step = 0; step < MAX_STEPS; step++) {
         const res = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: api.current, tools: tools.definitions, context }) });
         if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.detail ?? "Asistan şu an cevap veremiyor.");
@@ -108,7 +123,7 @@ function useAssistantState() {
 
   const rate = (id: string, rating: 1 | -1) => setItems((l) => l.map((x) => (x.id === id ? { ...x, rating } : x)));
 
-  return { open, setOpen, items, busy, ask, reset, rate, page, viewRole, scopeLabel: SCOPE_LABEL[access.scope] };
+  return { open, setOpen, items, busy, ask, reset, rate, page, viewRole, scopeLabel: SCOPE_LABEL[access.scope], offline: STATIC_MODE };
 }
 
 type AssistantStore = ReturnType<typeof useAssistantState>;

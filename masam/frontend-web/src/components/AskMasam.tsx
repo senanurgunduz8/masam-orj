@@ -103,7 +103,7 @@ function Message({ m, onRate }: { m: ChatItem; onRate: (r: 1 | -1) => void }) {
 }
 
 export function AskMasam() {
-  const { open, setOpen, items, busy, ask, reset, rate, page, viewRole, scopeLabel } = useAssistant();
+  const { open, setOpen, items, busy, ask, reset, rate, page, viewRole, scopeLabel, offline } = useAssistant();
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -168,7 +168,9 @@ export function AskMasam() {
               className="flex-1 resize-none max-h-32 rounded-md border-outline-variant bg-surface-subtle font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary" />
             <button type="submit" disabled={!text.trim() || !!busy} aria-label="Gönder" className="w-10 h-10 rounded-md bg-primary text-on-primary inline-flex items-center justify-center disabled:opacity-40"><Icon name="send" className="text-[20px]" /></button>
           </form>
-          <p className="px-4 pb-2 font-label text-[10px] text-text-muted">Yapay zekâ hata yapabilir; kararlarını ilgili ekrandan doğrula. Sorular denetim için kayda alınır.</p>
+          <p className="px-4 pb-2 font-label text-[10px] text-text-muted">{offline
+            ? "Çevrimdışı demo: yapay zekâ yerine yetki kontrollü hazır cevaplar. Canlı asistan için Masam sunucusuyla açın."
+            : "Yapay zekâ hata yapabilir; kararlarını ilgili ekrandan doğrula. Sorular denetim için kayda alınır."}</p>
         </aside>
       )}
     </>

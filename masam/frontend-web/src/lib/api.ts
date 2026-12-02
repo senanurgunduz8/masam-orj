@@ -1,4 +1,6 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5080";
+/** Tek dosyalık çevrimdışı sürüm: backend yerine kayıtlı örnek veriler kullanılır (src/static). */
+export const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
 const TOKEN_KEY = "masam.token";
 
 export function getToken(): string | null {
@@ -13,6 +15,11 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  if (STATIC_MODE) {
+    const { mockApi, MockApiError } = await import("@/static/mock-api");
+    try { return (await mockApi(path, init)) as T; }
+    catch (e) { if (e instanceof MockApiError) { if (e.status === 401) setToken(null); throw new ApiError(e.status, e.message); } throw e; }
+  }
   const token = getToken();
   const res = await fetch(`${API_URL}/api/${path}`, {
     method: init?.method ?? (init?.body !== undefined ? "POST" : "GET"),
