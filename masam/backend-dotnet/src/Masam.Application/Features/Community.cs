@@ -138,7 +138,7 @@ public class ModeratePostHandler(IAppDbContext db, IAccessScope scope) : IReques
     public async Task<Unit> Handle(ModeratePostCommand r, CancellationToken ct)
     {
         var me = await scope.CurrentAsync(ct);
-        if (me.Role is not (Role.TeamLeader or Role.HQ)) throw new ForbiddenException("Moderasyon yetkisi TL ve Genel Merkez'dedir.");
+        if (me.Role is not (Role.TeamLeader or Role.HQ)) throw new ForbiddenException("Moderasyon yetkisi TL ve Yönetici'dedir.");
         var post = await db.SocialPosts.FirstOrDefaultAsync(p => p.Id == r.PostId, ct) ?? throw new NotFoundException("Paylaşım");
         post.ModerationStatus = r.Approve ? ModerationStatus.Approved : ModerationStatus.Removed;
         post.ModerationReason = r.Approve ? null : $"{me.FullName} tarafından kaldırıldı";

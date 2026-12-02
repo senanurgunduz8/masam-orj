@@ -24,9 +24,9 @@ export function minutesUntil(iso?: string) {
 }
 
 export const roleLabel: Record<string, string> = {
-  Agent: "Müşteri Temsilcisi", TeamLeader: "Takım Lideri", Planning: "Planlama", Quality: "Kalite & Eğitim", HQ: "Genel Merkez",
+  Agent: "Müşteri Temsilcisi", TeamLeader: "Takım Lideri", Planning: "Planlama", Quality: "Kalite & Eğitim", HQ: "Yönetici",
 };
-export const roleShort: Record<string, string> = { Agent: "MT", TeamLeader: "TL", Planning: "Planlama", Quality: "Kalite", HQ: "GM" };
+export const roleShort: Record<string, string> = { Agent: "MT", TeamLeader: "TL", Planning: "Planlama", Quality: "Kalite", HQ: "Yönetici" };
 
 export const requestTypeLabel: Record<string, string> = { Leave: "İzin", Excuse: "Mazeret", Swap: "Vardiya Takası", BreakMove: "Mola Kaydırma" };
 export const requestStatusLabel: Record<string, string> = {

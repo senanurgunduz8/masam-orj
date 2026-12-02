@@ -7,7 +7,7 @@ namespace Masam.Infrastructure.Persistence;
 
 /// <summary>
 /// Deterministic demo data simulating all five roles (PRD §7 step 2).
-/// Demo logins: A1001 (MT), TL100 (TL), P001 (Planlama), Q001 (Kalite), HQ001 (Genel Merkez).
+/// Demo logins: A1001 (MT), TL100 (TL), P001 (Planlama), Q001 (Kalite), HQ001 (Yönetici).
 /// </summary>
 public static class SeedData
 {
@@ -254,7 +254,7 @@ public static class SeedData
             new Reward { Name = "Ekstra 15 Dk Mola Hakkı", Description = "SLA uygunluğuna göre Planlama onayıyla kullanılır.", CostCoins = 120, Category = RewardCategory.Operational, ApproverRole = Role.Planning, Icon = "timer", Stock = 50 },
             new Reward { Name = "Yemek Çeki (150 TL)", Description = "Anlaşmalı restoranlarda geçerli.", CostCoins = 200, Category = RewardCategory.Voucher, ApproverRole = Role.HQ, Icon = "restaurant", Stock = 100 },
             new Reward { Name = "Gelecek Hafta Vardiya Seçim Önceliği", Description = "Haftalık vardiya seçiminde ilk sırada tercih hakkı.", CostCoins = 300, Category = RewardCategory.Operational, ApproverRole = Role.Planning, Icon = "event_available", Stock = 10 },
-            new Reward { Name = "Sürpriz Hediye Kutusu", Description = "Genel Merkez'den sürpriz hediye.", CostCoins = 500, Category = RewardCategory.Surprise, ApproverRole = Role.HQ, Icon = "featured_seasonal_and_gifts", Stock = 20 },
+            new Reward { Name = "Sürpriz Hediye Kutusu", Description = "Yönetimden sürpriz hediye.", CostCoins = 500, Category = RewardCategory.Surprise, ApproverRole = Role.HQ, Icon = "featured_seasonal_and_gifts", Stock = 20 },
             new Reward { Name = "Yarım Gün Erken Çıkış", Description = "Düşük yoğunluklu bir günde, Planlama onayıyla.", CostCoins = 800, Category = RewardCategory.Operational, ApproverRole = Role.Planning, Icon = "directions_walk", Stock = 5 },
         };
         db.Rewards.AddRange(rewards);

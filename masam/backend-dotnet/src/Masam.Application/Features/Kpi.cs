@@ -180,7 +180,7 @@ public class GetHierarchyHandler(IAppDbContext db, IAccessScope scope, IClock cl
             Role.TeamLeader => "Takım Lideri Kapsamı",
             Role.Quality => "Kalite Sorumluluk Alanı",
             Role.Planning => "Planlama (Salt Okunur)",
-            _ => "Genel Merkez Kapsamı",
+            _ => "Tüm Organizasyon (Yönetici)",
         };
         return new HierarchyDto(path, selectedId, $"{roleLabel} • {byId[selectedId].Name}", agentIds.Count, MetricSet.Of(records), units);
     }

@@ -44,7 +44,7 @@ Demo modunda (`Auth:Mode=Demo`) sicil no yeterlidir; kenar çubuğundaki **Rol G
 | TL100 | Burak Demir | Takım Lideri | Kredi Kartı Ekibi (6 MT) |
 | P001 | Selin Kaya | Planlama | Tüm org. (KPI salt okunur), vardiya tam yetki, koçluk **yok** |
 | Q001 | Mert Aydın | Kalite & Eğitim | İstanbul Bölgesi sorumluluk alanı |
-| HQ001 | Zeynep Arslan | Genel Merkez | Tüm organizasyon |
+| HQ001 | Zeynep Arslan | Yönetici | Tüm organizasyon |
 
 Sıfırdan seed için: `rm backend-dotnet/src/Masam.Api/masam.db*`.
 

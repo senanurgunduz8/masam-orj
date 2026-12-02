@@ -13,10 +13,10 @@ const NAV: { href: string; label: string; icon: string; roles?: Role[] }[] = [
   { href: "/", label: "Kokpitim", icon: "space_dashboard" },
   { href: "/shifts", label: "Vardiya & Planlama", icon: "calendar_clock" },
   { href: "/coaching", label: "AI Koç & Kalite", icon: "psychology", roles: ["Agent", "TeamLeader", "Quality", "HQ"] },
-  { href: "/learning", label: "Mikro-Öğrenme", icon: "school" },
+  { href: "/learning", label: "Eğitim", icon: "school" },
   { href: "/community", label: "Topluluk & Kudos", icon: "diversity_3" },
   { href: "/rewards", label: "Ödül Mağazası", icon: "redeem" },
-  { href: "/team", label: "Takım & GM Analitiği", icon: "analytics", roles: ["TeamLeader", "Planning", "Quality", "HQ"] },
+  { href: "/team", label: "Takım & Yönetici Analitiği", icon: "analytics", roles: ["TeamLeader", "Planning", "Quality", "HQ"] },
 ];
 
 /** Role simulation (PRD §7 step 3): one representative seeded user per role. */
@@ -25,7 +25,7 @@ const ROLE_SWITCH: { role: Role; label: string; employeeNo: string }[] = [
   { role: "TeamLeader", label: "TL", employeeNo: "TL100" },
   { role: "Planning", label: "Planlama", employeeNo: "P001" },
   { role: "Quality", label: "Kalite", employeeNo: "Q001" },
-  { role: "HQ", label: "Genel Merkez", employeeNo: "HQ001" },
+  { role: "HQ", label: "Yönetici", employeeNo: "HQ001" },
 ];
 
 function Sidebar() {

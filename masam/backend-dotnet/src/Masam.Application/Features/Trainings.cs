@@ -115,7 +115,7 @@ public class AssignTrainingHandler(IAppDbContext db, IAccessScope scope, INotifi
     public async Task<UserTrainingDto> Handle(AssignTrainingCommand r, CancellationToken ct)
     {
         var me = await scope.CurrentAsync(ct);
-        if (me.Role is not (Role.Quality or Role.TeamLeader or Role.HQ)) throw new ForbiddenException("Eğitim ataması Kalite/Eğitim ekibi, TL veya Genel Merkez tarafından yapılır.");
+        if (me.Role is not (Role.Quality or Role.TeamLeader or Role.HQ)) throw new ForbiddenException("Eğitim ataması Kalite/Eğitim ekibi, TL veya Yönetici tarafından yapılır.");
         await scope.EnsureCanSeeAsync(r.UserId, Module.Training, ct);
         var agent = await db.Users.FirstOrDefaultAsync(u => u.Id == r.UserId && u.Role == Role.Agent, ct) ?? throw new NotFoundException("Temsilci");
         var training = await db.Trainings.FirstOrDefaultAsync(t => t.Id == r.TrainingId, ct) ?? throw new NotFoundException("Eğitim");

@@ -123,7 +123,7 @@ export default function TeamPage() {
   };
 
   return (
-    <Shell title="Takım & Genel Merkez Analitiği" badge={<Pill tone="primary">{h.data?.scopeLabel ?? "…"}</Pill>}>
+    <Shell title="Takım & Yönetici Analitiği" badge={<Pill tone="primary">{h.data?.scopeLabel ?? "…"}</Pill>}>
       {h.error && <ErrorBox message={h.error} />}
 
       {/* 1. Hierarchy breadcrumb filter (role-based data visibility) */}
@@ -240,7 +240,7 @@ export default function TeamPage() {
       {/* 3. Announcement publisher with read-receipt tracking */}
       <Card className="p-card-pad grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
         <div className="lg:col-span-6 flex flex-col gap-gutter-md">
-          <SectionTitle icon="send" title={canPublish ? "GM Duyuru Yayınlayıcı" : "Duyuru Takibi"} />
+          <SectionTitle icon="send" title={canPublish ? "Yönetici Duyuru Yayınlayıcı" : "Duyuru Takibi"} />
           {canPublish ? <Publisher onPublished={tracking.reload} /> : (
             <p className="font-body text-body-sm text-on-surface-muted">Takım Lideri olarak duyuruları okuyup takımının onay durumunu takip edersin. Okumayan temsilciler sağda listelenir.</p>
           )}
