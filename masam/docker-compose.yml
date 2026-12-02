@@ -1,0 +1,64 @@
+name: masam
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: masam
+      POSTGRES_USER: masam
+      POSTGRES_PASSWORD: masam_dev_pw
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U masam -d masam"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 10
+
+  ai-service:
+    build: ./ai-service-python
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    ports: ["8000:8000"]
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  backend:
+    build: ./backend-dotnet
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5080
+      Database__Provider: Postgres
+      ConnectionStrings__Postgres: Host=postgres;Database=masam;Username=masam;Password=masam_dev_pw
+      ConnectionStrings__Redis: redis:6379
+      ConnectionStrings__RabbitMq: amqp://guest:guest@rabbitmq:5672/
+      AiService__BaseUrl: http://ai-service:8000
+      Cors__Origins: http://localhost:3000
+    ports: ["5080:5080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_started }
+      ai-service: { condition: service_started }
+
+  frontend:
+    build:
+      context: ./frontend-web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5080
+    ports: ["3000:3000"]
+    depends_on: [backend]
+
+volumes:
+  pgdata:
